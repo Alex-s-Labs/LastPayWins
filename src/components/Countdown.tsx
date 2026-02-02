@@ -1,7 +1,7 @@
 import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
 import { CountdownCircleTimer } from "react-countdown-circle-timer";
 import { usePageVisibility } from "@/hooks/usePageVisibility";
-import { NEXT_PUBLIC_CLOCK_DURATION } from "@/lib/publicEnvs";
+import { NEXT_PUBLIC_CLOCK_DURATION } from "@/config";
 import type { GameStatus } from "@/types/payer";
 import styles from "./Countdown.module.css";
 

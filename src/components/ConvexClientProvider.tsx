@@ -2,7 +2,7 @@
 
 import { ConvexProvider, ConvexReactClient } from "convex/react";
 import type { ReactNode } from "react";
-import { NEXT_PUBLIC_CONVEX_URL } from "@/lib/publicEnvs";
+import { NEXT_PUBLIC_CONVEX_URL } from "@/config";
 
 const convex = new ConvexReactClient(NEXT_PUBLIC_CONVEX_URL);
 

@@ -1,10 +1,8 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalMutation, query, QueryCtx } from "./_generated/server";
+import { CLOCK_DURATION_MS, INVOICE_AMOUNT } from "./config";
 
-const CLOCK_DURATION_MS =
-  (parseInt(process.env.NEXT_PUBLIC_CLOCK_DURATION ?? "60") || 60) * 1000;
-const INVOICE_AMOUNT = parseInt(process.env.INVOICE_AMOUNT ?? "100") || 100;
 
 const getActiveGame = async (ctx: QueryCtx) => {
   const liveGame = await ctx.db

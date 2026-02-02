@@ -3,10 +3,7 @@
 import { v } from "convex/values";
 import { internalAction } from "./_generated/server";
 
-// These are set in Convex dashboard as environment variables
-const LNBITS_URL = process.env.LNBITS_URL!;
-const LNBITS_API_KEY = process.env.LNBITS_API_KEY_ADMIN!;
-const ZAPIER_WEBHOOK_URL = process.env.ZAPIER_WEBHOOK_URL;
+import { LNBITS_URL, LNBITS_API_KEY, ZAPIER_WEBHOOK_URL } from "./config";
 
 type ScanResult = {
   status: string;

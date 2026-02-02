@@ -1,7 +1,7 @@
 "server only";
 import { Agent } from "node:https";
 import fetch from "node-fetch";
-import { LNBITS_API_KEY, LNBITS_URL, LND_HOST, MACAROON } from "./serverEnvs";
+import { LNBITS_API_KEY, LNBITS_URL, LND_HOST, MACAROON } from "@/config";
 
 type Invoice = { payment_request: string; r_hash: string };
 // export type CreateInvoice = (
