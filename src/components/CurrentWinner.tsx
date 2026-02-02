@@ -1,13 +1,12 @@
 import { fromSats } from "satcomma";
+import { useGameStore } from "@/store";
 import styles from "./CurrentWinner.module.css";
 
-type CurrentWinnerProps = {
-  currentWinner: string;
-  isActive: boolean;
-  jackpot: number;
-};
+const CurrentWinner = () => {
+  const { lnAddress, status, jackpot } = useGameStore();
+  const currentWinner = lnAddress || "Anon";
+  const isActive = status === "LIVE";
 
-const CurrentWinner = ({ currentWinner, isActive, jackpot }: CurrentWinnerProps) => {
   return (
     <div className={styles.block}>
       <div>

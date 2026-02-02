@@ -1,7 +1,7 @@
 "use client";
 
 import { Analytics } from "@vercel/analytics/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ToastContainer } from "react-toastify";
 import {
   Countdown,
@@ -17,23 +17,27 @@ import useConvexGame from "@/hooks/useConvexGame";
 import { useConvexInvoice } from "@/hooks/useConvexInvoice";
 import useConvexPresence from "@/hooks/useConvexPresence";
 import { useLnurl } from "@/hooks/useLnurl";
+import { useGameStore } from "@/store";
 import type { GameStatus } from "@/types/payer";
 import styles from "./page.module.css";
 import { handleStatusUpdate } from "./utils";
 
 export default function Home() {
-  const [countdownKey, setCountdownKey] = useState<number>(0);
-  const [existingStatus, setExistingStatus] = useState<GameStatus>("LOADING");
   const initialRender = useRef(true);
   const prevGameRef = useRef<{ jackpot: number; lnAddress: string } | null>(
     null,
   );
+  const existingStatusRef = useRef<GameStatus>("LOADING");
 
   const { userAddress, setUserAddress, isValidatingAddress, isValidAddress } =
     useLnurl();
 
+  // Sync Convex data into the Zustand store
+  useConvexGame();
+
   const { lnAddress, timestamp, jackpot, status, memberCount } =
-    useConvexGame();
+    useGameStore();
+  const incrementCountdownKey = useGameStore((s) => s.incrementCountdownKey);
 
   // Pass lnAddress to presence - this triggers invoice creation on heartbeat
   useConvexPresence({
@@ -50,15 +54,18 @@ export default function Home() {
       prevGameRef.current = { jackpot, lnAddress };
       return;
     }
-    if (existingStatus === status) {
+    if (existingStatusRef.current === status) {
       prevGameRef.current = { jackpot, lnAddress };
       return;
     }
 
-    const gameEnded = existingStatus === "LIVE" && status === "WAITING";
+    const gameEnded =
+      existingStatusRef.current === "LIVE" && status === "WAITING";
     const prevGame = prevGameRef.current;
 
-    setTimeout(() => setExistingStatus(status), 0);
+    setTimeout(() => {
+      existingStatusRef.current = status;
+    }, 0);
     handleStatusUpdate(
       status,
       lnAddress,
@@ -70,7 +77,7 @@ export default function Home() {
         : isWinner,
       gameEnded,
     );
-    setTimeout(() => setCountdownKey((prevKey) => prevKey + 1), 0);
+    setTimeout(() => incrementCountdownKey(), 0);
 
     prevGameRef.current = { jackpot, lnAddress };
   }, [
@@ -79,8 +86,8 @@ export default function Home() {
     lnAddress,
     timestamp,
     userAddress,
-    existingStatus,
     isWinner,
+    incrementCountdownKey,
   ]);
 
   return (
@@ -93,23 +100,13 @@ export default function Home() {
         closeButton={false}
       />
 
-      <Header status={status} />
+      <Header />
       <Loading isLoading={status === "LOADING"}>
-        <Jackpot jackpotSats={status === "LIVE" ? jackpot : 0} />
+        <Jackpot />
         <div className={styles.center}>
           <div className={styles.stack}>
-            <Countdown
-              lastPayerTimestamp={timestamp}
-              countdownKey={countdownKey}
-              setCountdownKey={setCountdownKey}
-              status={status}
-              displayingInvoice={isValidAddress}
-            />
-            <CurrentWinner
-              currentWinner={lnAddress ?? "Anon"}
-              isActive={status === "LIVE"}
-              jackpot={jackpot}
-            />
+            <Countdown displayingInvoice={isValidAddress} />
+            <CurrentWinner />
             <Input
               placeholder={"example@lightningaddress.com"}
               onChange={(e) => setUserAddress(e.target.value)}

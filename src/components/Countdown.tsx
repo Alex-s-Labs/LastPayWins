@@ -1,17 +1,13 @@
-import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { CountdownCircleTimer } from "react-countdown-circle-timer";
 import { usePageVisibility } from "@/hooks/usePageVisibility";
 import { NEXT_PUBLIC_CLOCK_DURATION } from "@/lib/publicEnvs";
-import type { GameStatus } from "@/types/payer";
+import { useGameStore } from "@/store";
 import styles from "./Countdown.module.css";
 
 const duration = parseInt(NEXT_PUBLIC_CLOCK_DURATION);
 
 type CountdownProps = {
-  lastPayerTimestamp: number;
-  countdownKey: number;
-  setCountdownKey: Dispatch<SetStateAction<number>>;
-  status: GameStatus;
   displayingInvoice: boolean;
 };
 
@@ -20,13 +16,11 @@ type RenderTimeProps = {
   color: string;
 };
 
-const Countdown = ({
-  lastPayerTimestamp,
-  countdownKey,
-  setCountdownKey,
-  status,
-  displayingInvoice,
-}: CountdownProps) => {
+const Countdown = ({ displayingInvoice }: CountdownProps) => {
+  const { timestamp: lastPayerTimestamp, status, countdownKey } =
+    useGameStore();
+  const incrementCountdownKey = useGameStore((s) => s.incrementCountdownKey);
+
   const [initialTimeRemaining, setInitialTimeRemaining] = useState(duration);
   const isVisible = usePageVisibility();
 
@@ -42,13 +36,13 @@ const Countdown = ({
         timeRemaining = duration;
       }
       setInitialTimeRemaining(timeRemaining);
-      setCountdownKey((prev) => prev + 1);
+      incrementCountdownKey();
     } else if (status !== "LIVE") {
       // Reset timer for next game
       setInitialTimeRemaining(duration);
-      setCountdownKey((prev) => prev + 1);
+      incrementCountdownKey();
     }
-  }, [isVisible, status, lastPayerTimestamp, setCountdownKey]);
+  }, [isVisible, status, lastPayerTimestamp, incrementCountdownKey]);
 
   const renderTime = ({ remainingTime, color }: RenderTimeProps) => {
     if (remainingTime === 0) {
@@ -80,10 +74,7 @@ const Countdown = ({
           Math.floor(duration * 0.25),
           0,
         ]}
-        // 100, 50, 25, 0
-        onComplete={() => ({
-          // shouldRepeat: true,
-        })}
+        onComplete={() => ({})}
       >
         {renderTime}
       </CountdownCircleTimer>
