@@ -1,20 +1,12 @@
 import type { NextRequest } from "next/server";
+import { badRequest, withHandler } from "@/lib/api-helpers";
 import { readLnurl } from "@/lib/lightning";
 
-export const GET = async (req: NextRequest) => {
-  // Check lnrul
+export const GET = withHandler(async (req: NextRequest) => {
   const lnurl = req.nextUrl.searchParams.get("lnurl");
   if (!lnurl) {
-    return new Response("Missing lnurl", { status: 400 });
+    return badRequest("Missing lnurl");
   }
   const data = await readLnurl(lnurl);
   return Response.json(data);
-  // make payment
-  // } else if (req.method === 'POST') {
-  // const data = await payLnurl() as {status: string, error?: string};
-  // if (data.status === 'failed') {
-  //   res.status(400).json(data);
-  //   return;
-  // }
-  // res.status(200).json(data)
-};
+});

@@ -87,13 +87,13 @@ This document outlines a list of refactoring tasks to improve the codebase's str
 
 **Goal:** Standardize API route handling to reduce boilerplate and improve error handling.
 
-- [ ] **Create a request handler middleware:**
+- [x] **Create a request handler middleware:**
 
   - Create a higher-order function in a new file (e.g., `src/lib/api-helpers.ts`) that wraps the API route handlers.
   - This middleware should handle `try...catch` blocks, method checking (GET, POST, etc.), and consistent error responses.
 
-- [ ] **Apply the middleware to API routes:**
-  - Refactor the API routes in `src/pages/api/` to use the new middleware.
+- [x] **Apply the middleware to API routes:**
+  - Refactor the API routes in `src/app/api/` to use the new middleware.
 
 ### 6. Refactor `usePusher` Hook
 
