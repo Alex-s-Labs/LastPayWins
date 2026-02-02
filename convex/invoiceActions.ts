@@ -6,11 +6,13 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
 
-const LNBITS_URL = process.env.LNBITS_URL!;
-const LNBITS_API_KEY = process.env.LNBITS_API_KEY_ADMIN!;
-const LNBITS_WALLET_ID = process.env.LNBITS_WALLET_ID!;
-const CONVEX_SITE_URL = process.env.CONVEX_SITE_URL!;
-const INVOICE_AMOUNT = parseInt(process.env.INVOICE_AMOUNT ?? "100") || 100;
+import {
+  LNBITS_URL,
+  LNBITS_API_KEY,
+  LNBITS_WALLET_ID,
+  CONVEX_SITE_URL,
+  INVOICE_AMOUNT,
+} from "./config";
 const INVOICE_EXPIRY = 300; // 5 minutes
 
 
